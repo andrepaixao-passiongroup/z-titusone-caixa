@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Caixa Z·TitusOne · três formas de incorporar</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#f4f6f8}section{margin-bottom:32px}zt-caixa,iframe{display:block;height:560px;border:1px solid #ddd;border-radius:12px;overflow:hidden;width:100%}</style></head>
+<body>
+<h1>Caixa Z·TitusOne — exemplos</h1>
+
+<section>
+  <h2>1. Uma linha (script)</h2>
+  <!-- data-demo mostra dados fictícios; em produção use data-sessao-url="/a-sua-rota" -->
+  <script src="https://z.titusone.pt/caixa.js" data-demo data-lang="pt-PT" data-altura="560px"></script>
+</section>
+
+<section>
+  <h2>2. Elemento com atributos e eventos</h2>
+  <zt-caixa id="caixa" demo tema="claro" cor="#25D366" titulo="Apoio ao cliente"><div slot="crm">A ficha do cliente (o seu CRM)</div></zt-caixa>
+  <script>
+    const c = document.getElementById("caixa");
+    c.addEventListener("zt:nao-lidas", (e) => document.title = e.detail.total ? `(${e.detail.total}) Apoio` : "Apoio");
+    c.addEventListener("zt:conversa-aberta", (e) => console.log("abriu", e.detail.chatId));
+  </script>
+</section>
+
+<section>
+  <h2>3. Iframe (isolamento total)</h2>
+  <iframe src="https://z.titusone.pt/caixa/embed#demo=1&lang=pt-PT&tema=escuro" title="Caixa de conversas" allow="microphone; clipboard-write"></iframe>
+</section>
+</body></html>

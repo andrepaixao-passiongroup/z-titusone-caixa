@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><title>Caixa em iframe · sessão por postMessage</title></head>
+<body style="margin:0">
+<!-- A sessão deste modo é criada com origins: ["https://z.titusone.pt"] (a origem do iframe). A página-mãe pede-a ao SEU servidor
+     e entrega-a ao iframe por postMessage, só para a origem https://z.titusone.pt. -->
+<iframe id="zt" style="border:0;width:100%;height:100vh" allow="microphone; clipboard-write"
+  src="https://z.titusone.pt/caixa/embed#origem=https%3A%2F%2Fcrm.exemplo.pt&lang=pt-PT&tema=sistema"></iframe>
+<script>
+  const ZT = "https://z.titusone.pt";
+  const iframe = document.getElementById("zt");
+  window.addEventListener("message", async (ev) => {
+    if (ev.origin !== ZT || ev.source !== iframe.contentWindow) return; // só a caixa
+    const d = ev.data || {};
+    if (d.type === "zt:pedir-sessao") {
+      const r = await fetch("/api/zt-sessao?modo=iframe", { method: "POST", credentials: "include" });
+      if (r.ok) iframe.contentWindow.postMessage({ type: "zt:sessao", sessao: await r.json() }, ZT);
+    }
+    if (d.type === "zt:unread") document.title = d.total ? `(${d.total}) CRM` : "CRM";
+  });
+  // Comandos aceites: zt:abrir-conversa {chatId}, zt:idioma {lang}, zt:tema {tema}
+  // iframe.contentWindow.postMessage({ type: "zt:abrir-conversa", chatId: "351910000101" }, ZT);
+</script>
+</body></html>

@@ -1,0 +1,16 @@
+{
+  "name": "@titusone/caixa-react",
+  "version": "1.0.0",
+  "description": "Componente React da Caixa Z·TitusOne (caixa de conversas de WhatsApp fiel ao WhatsApp Web).",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "module": "index.js",
+  "types": "index.d.ts",
+  "files": ["index.js", "index.d.ts", "README.md"],
+  "sideEffects": false,
+  "peerDependencies": { "react": ">=17", "@titusone/caixa": "^1.0.0" },
+  "keywords": ["whatsapp", "react", "inbox", "z-titusone"],
+  "homepage": "https://z.titusone.pt/caixa",
+  "repository": { "type": "git", "url": "https://github.com/andrepaixao-passiongroup/z-titusone-caixa", "directory": "react" }
+}

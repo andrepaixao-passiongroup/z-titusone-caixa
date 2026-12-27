@@ -1,0 +1,53 @@
+{
+  "name": "@titusone/caixa",
+  "version": "1.0.0",
+  "description": "Caixa Z·TitusOne: caixa de conversas de WhatsApp, fiel ao WhatsApp Web, para embutir em qualquer site, CRM ou software. Web Component <zt-caixa>, sem dependências.",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/caixa.esm.js",
+  "module": "dist/caixa.esm.js",
+  "browser": "dist/caixa.js",
+  "types": "dist/tipos/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/tipos/index.d.ts",
+      "import": "./dist/caixa.esm.js",
+      "default": "./dist/caixa.js"
+    },
+    "./caixa.js": "./dist/caixa.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.en.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": true,
+  "keywords": [
+    "whatsapp",
+    "whatsapp-web",
+    "inbox",
+    "web-component",
+    "shared-inbox",
+    "z-titusone",
+    "embed",
+    "crm"
+  ],
+  "homepage": "https://z.titusone.pt/caixa",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/andrepaixao-passiongroup/z-titusone-caixa"
+  },
+  "scripts": {
+    "build": "node scripts/construir.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node scripts/testes.mjs",
+    "test:ui": "bash scripts/ui-remoto.sh"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.3"
+  }
+}

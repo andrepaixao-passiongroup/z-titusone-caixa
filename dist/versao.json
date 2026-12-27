@@ -1,0 +1,13 @@
+{
+  "versao": "1.0.0",
+  "caixa.js": {
+    "bytes": 317498,
+    "gzip": 95311,
+    "sri": "sha384-lAd5ojgTY3x/hX/t3qCm5lnid3sSJbPB/UOYoO9FNH1tDc0QlDIs9RV/Cu6vkuhn"
+  },
+  "caixa.esm.js": {
+    "bytes": 317673,
+    "gzip": 95401,
+    "sri": "sha384-Gu7Z3x5Bl/fQ1VRhfP0ysdkBPhi3Mf8mlP2/GokEpDE66/Hw40DIbLYBDEpRMi/Y"
+  }
+}

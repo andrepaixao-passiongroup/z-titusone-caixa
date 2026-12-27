@@ -1,0 +1,5 @@
+node_modules/
+.testes/
+*.log
+.env
+__pycache__/
