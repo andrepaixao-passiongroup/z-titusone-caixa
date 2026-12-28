@@ -1,7 +1,11 @@
-import { type Agente, type ApiCaixa, type Contacto, type Conversa, type EnvioNovo, type EstadoConversa, type EstadoEnvio, type Etiqueta, type Evento, type Mensagem, type NotaInterna, type Pagina, type RespostaRapida, type Sessao, type TipoMensagem } from "./tipos.js";
+import { type Agente, type ApiCaixa, type Contacto, type Conversa, type EnvioNovo, type EstadoConversa, type EstadoEnvio, type Etiqueta, type Evento, type Interativo, type Mensagem, type NotaInterna, type Pagina, type RespostaRapida, type Sessao, type Sondagem, type TipoMensagem } from "./tipos.js";
 type Obj = Record<string, unknown>;
 export declare function normalizarEstado(v: unknown, fromMe?: boolean): EstadoEnvio;
 export declare function normalizarTipo(v: unknown): TipoMensagem;
+/** `interactive` da API v2 (botões, lista, modelo, native flow, carrossel) → modelo da caixa. As respostas (`kind: "reply"`) não têm corpo próprio. */
+export declare function normalizarInterativo(v: unknown): Interativo | null;
+/** `poll` da API (`question`, `options[{name}]`, `maxSelections`) ou já com votos (`name`, `options[{name, votes}]`) → sondagem da caixa. */
+export declare function normalizarSondagem(v: unknown): Sondagem | null;
 export declare function normalizarMensagem(raw: unknown): Mensagem;
 export declare function normalizarConversa(raw: unknown): Conversa;
 export declare function normalizarSessao(raw: unknown): Sessao;
@@ -76,6 +80,8 @@ export declare class ApiZt implements ApiCaixa {
         limit?: number;
     }): Promise<Pagina<Mensagem>>;
     private semPesquisaCompleta;
+    /** O servidor guarda as conversas favoritas (`chats.favorite`); sem isso ficam no browser. */
+    favoritasNoServidor: boolean;
     sondagem(id: string): Promise<{
         name: string;
         multiple: boolean;
@@ -141,7 +147,8 @@ export declare class ApiZt implements ApiCaixa {
     etiquetar(chatId: string, etiquetaId: string, sim: boolean): Promise<void>;
     /** Atendimento (frente C): `PATCH /chats/{id}/assignment` com a revisão; 409 se outra pessoa mudou primeiro. */
     atribuir(chatId: string, agenteId: string | null, versao?: string | number | null): Promise<void>;
-    mudarEstado(chatId: string, estado: EstadoConversa, _ate?: string | null, versao?: string | number | null): Promise<void>;
+    /** Estado de atendimento; «Adiar» = `status: "snoozed"` com `snoozeUntil` (a API reabre sozinha nessa hora ou quando chega mensagem). */
+    mudarEstado(chatId: string, estado: EstadoConversa, ate?: string | null, versao?: string | number | null): Promise<void>;
     criarNota(chatId: string, text: string, chave: string): Promise<NotaInterna>;
     apagarNota(chatId: string, id: string): Promise<void>;
     agendar(to: string, text: string, quando: string, chave: string): Promise<{

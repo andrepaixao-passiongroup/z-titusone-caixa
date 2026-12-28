@@ -32,7 +32,9 @@ export interface Interativo {
   list?: { button: string; sections: { title?: string; rows: { id?: string; title: string; description?: string }[] }[] };
   cards?: { header?: string; image?: string; body?: string; buttons?: Botao[] }[];
 }
-export interface Sondagem { name: string; options: { name: string; votes: number; voters?: string[]; mine?: boolean }[]; multiple?: boolean; total?: number }
+export interface Sondagem { name: string; options: { name: string; votes: number; voters?: string[]; mine?: boolean }[]; multiple?: boolean; total?: number;
+  /** Veio no DTO da mensagem só com a pergunta e as opções: os votos ainda têm de ser pedidos (GET …/poll). */
+  parcial?: boolean }
 export interface Localizacao { latitude: number; longitude: number; name?: string; address?: string }
 export interface CartaoContacto { name: string; phone?: string; org?: string }
 
@@ -58,6 +60,8 @@ export interface Mensagem {
   poll?: Sondagem | null;
   location?: Localizacao | null;
   contacts?: CartaoContacto[] | null;
+  /** Pessoas mencionadas: `tag` é o que vem no texto depois do «@» (número ou LID). */
+  mentions?: { id: string; name?: string; tag?: string }[];
   /** Agente da caixa que enviou (só a equipa vê). */
   agent?: { id: string; name?: string } | null;
   /** Nota interna da caixa partilhada (nunca vai ao cliente). */
@@ -92,7 +96,7 @@ export interface Conversa {
   snoozedUntil?: string | null;
   isBusiness?: boolean;
   participantsCount?: number;
-  participants?: { id: string; name?: string; admin?: boolean }[];
+  participants?: { id: string; name?: string; admin?: boolean; lid?: string }[];
   optedOut?: boolean;
   blocked?: boolean;
   about?: string | null;

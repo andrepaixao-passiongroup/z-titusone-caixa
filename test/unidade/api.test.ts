@@ -126,7 +126,7 @@ test("contrato: atribuição e estado por PATCH /chats/{id}/assignment com a rev
   assert.deepEqual(JSON.parse(String(pedidos[1].init.body)), { assignee: "u-42", revision: 3 });
   await api.mudarEstado("351910000101", "resolved", null, 4);
   assert.deepEqual(JSON.parse(String(pedidos[2].init.body)), { status: "resolved", revision: 4 });
-  await assert.rejects(api.mudarEstado("x", "snoozed"), (e: ErroApi) => e.code === "CAPABILITY_UNAVAILABLE");
+  await assert.rejects(api.mudarEstado("x", "snoozed"), (e: ErroApi) => e.code === "VALIDATION_ERROR", "adiar precisa da data");
   await api.terminar();
 });
 
@@ -177,5 +177,70 @@ test("contrato: sondagem de GET /messages/{id}/poll", async () => {
   const api = new ApiZt({ sessaoUrl: "/s", fetch: f });
   const p = await api.sondagem("P");
   assert.equal(p.name, "Almoço?"); assert.equal(p.multiple, false); assert.equal(p.options[0].mine, true); assert.equal(p.options[0].votes, 2);
+  await api.terminar();
+});
+
+test("contrato (lote H): «Adiar» = status snoozed com snoozeUntil; favorita vai ao servidor quando há chats.favorite", async () => {
+  const { f, pedidos } = falso([() => sessao(), () => json({}), () => json({ items: [{ id: "chats.favorite", supported: true, available: true }, { id: "crm.snooze", supported: true, available: true }] }), () => json({})]);
+  const api = new ApiZt({ sessaoUrl: "/s", fetch: f });
+  await api.mudarEstado("351910000101", "snoozed", "2026-12-29T09:00:00.000Z", 5);
+  assert.deepEqual(JSON.parse(String(pedidos[1].init.body)), { status: "snoozed", snoozeUntil: "2026-12-29T09:00:00.000Z", revision: 5 });
+  const caps = await api.capacidades();
+  assert.ok(caps.has("chats.favorite") && caps.has("crm.snooze")); assert.equal(api.favoritasNoServidor, true);
+  await api.alterarConversa("351910000101", { starred: true });
+  assert.match(pedidos[3].url, /\/chats\/351910000101$/); assert.deepEqual(JSON.parse(String(pedidos[3].init.body)), { favorite: true });
+  await api.terminar();
+});
+
+test("contrato (lote H): verificar número antes de abrir (POST /contacts/check) — existe, não existe, inválido, desligado", async () => {
+  const { f, pedidos } = falso([() => sessao(),
+    () => json({ results: [{ input: "912345678", phone: "351912345678", valid: true, exists: true, chatId: "351912345678", name: "Rui" }] }),
+    () => json({ results: [{ input: "351910000000", valid: true, exists: false, chatId: null }] }),
+    () => json({ results: [{ input: "12", valid: false, exists: false }] }),
+    () => json({ code: "INSTANCE_NOT_CONNECTED" }, 409)]);
+  const api = new ApiZt({ sessaoUrl: "/s", fetch: f });
+  assert.deepEqual(await api.resolverNumero("+351 912 345 678"), { exists: true, chatId: "351912345678", name: "Rui" });
+  assert.deepEqual(JSON.parse(String(pedidos[1].init.body)), { phones: ["351912345678"] }); assert.match(pedidos[1].url, /\/contacts\/check$/);
+  assert.equal((await api.resolverNumero("351910000000")).exists, false);
+  assert.equal((await api.resolverNumero("12")).exists, false);
+  assert.equal((await api.resolverNumero("351910000001")).exists, true, "desligado: deixa abrir (o envio diz porquê)");
+  await api.terminar();
+});
+
+test("contrato (lote H): DTO estruturado — autor, citação, menções, reações, interativas, sondagem, contactos, nota de voz", () => {
+  const m = normalizarMensagem({ id: "G2", chatId: "120@g.us", direction: "inbound", type: "text", content: { text: "Olá @222222222222222" },
+    author: { id: "351910000801", name: "Maria" },
+    quoted: { id: "G1", fromMe: false, author: { id: "222222222222222@lid", name: null }, type: "voice", preview: null, available: true },
+    mentions: [{ id: "222222222222222@lid", jid: "222222222222222@lid", name: "Zé", tag: "222222222222222" }],
+    reactions: [{ actorId: "me", name: null, emoji: "👍", fromMe: true, at: "…" }, { actorId: "351910000802", name: "Rui", emoji: "❤️", fromMe: false, at: "…" }] });
+  assert.deepEqual(m.author, { id: "351910000801", name: "Maria" });
+  assert.equal(m.quoted?.author, undefined, "LID sem nome não se mostra como número"); assert.equal(m.quoted?.type, "voice");
+  assert.deepEqual(m.mentions, [{ id: "222222222222222@lid", name: "Zé", tag: "222222222222222" }]);
+  assert.deepEqual(m.reactions.map((r) => [r.emoji, r.by, r.byName, r.fromMe]), [["👍", "me", undefined, true], ["❤️", "351910000802", "Rui", false]]);
+  const q2 = normalizarMensagem({ id: "x", quoted: { id: "q", author: { id: "351910000802", name: null } } });
+  assert.equal(q2.quoted?.author, "+351910000802");
+  const car = normalizarMensagem({ id: "C", direction: "inbound", type: "interactive", interactive: { kind: "carousel", body: "Imóveis", cards: [{ header: "T2", body: "250 mil", thumbnail: "data:image/jpeg;base64,AA", buttons: [{ text: "Ver", type: "url", url: "https://x" }] }] } });
+  assert.deepEqual(car.interactive?.cards?.[0], { header: "T2", image: "data:image/jpeg;base64,AA", body: "250 mil", buttons: [{ id: undefined, text: "Ver", type: "url", url: "https://x" }] });
+  const nf = normalizarMensagem({ id: "N", type: "interactive", interactive: { kind: "native_flow", body: "Escolha", buttons: [{ id: "s1", text: "Sim", type: "reply" }, { text: "Copiar", type: "copy" }], list: { button: "Ver", sections: [{ title: "A", rows: [{ id: "r", title: "Um" }] }] } } });
+  assert.equal(nf.interactive?.buttons?.length, 2); assert.equal(nf.interactive?.list?.sections[0].rows[0].title, "Um");
+  const rp = normalizarMensagem({ id: "R", type: "button_reply", content: { caption: null, text: "Sim, envia" }, interactive: { kind: "reply", selected: { id: "s", text: "Sim, envia" } } });
+  assert.equal(rp.type, "button_reply"); assert.equal(rp.text, "Sim, envia"); assert.equal(rp.interactive, null);
+  const po = normalizarMensagem({ id: "P", type: "poll", poll: { question: "Almoço?", options: [{ name: "Sim" }, { name: "Não" }], maxSelections: 1, multiple: false } });
+  assert.deepEqual(po.poll, { name: "Almoço?", options: [{ name: "Sim", votes: 0, voters: [], mine: false }, { name: "Não", votes: 0, voters: [], mine: false }], multiple: false, total: undefined, parcial: true });
+  const ct = normalizarMensagem({ id: "K", type: "contact", contacts: [{ name: "Ana", phone: "351912345678", phones: [{ number: "+351 912 345 678", waId: "351912345678" }], org: "Passion" }, { name: "Zé", phones: [] }] });
+  assert.deepEqual(ct.contacts, [{ name: "Ana", phone: "351912345678", org: "Passion" }, { name: "Zé", phone: undefined, org: undefined }]);
+  const vz = normalizarMensagem({ id: "V", type: "audio", media: { contentUrl: "https://z/m?sig=2", mimeType: "audio/ogg", ptt: true, waveform: [10, 90], seconds: 4 } });
+  assert.equal(vz.type, "voice"); assert.equal(vz.media?.url, "https://z/m?sig=2"); assert.deepEqual(vz.media?.waveform, [10, 90]);
+  const ev = normalizarMensagem({ id: "E", type: "event", content: { caption: null }, event: { name: "Jantar", canceled: false } });
+  assert.equal(ev.text, "Jantar");
+  const c = normalizarConversa({ id: "120@g.us", kind: "group", status: "snoozed", snoozeUntil: "2026-12-29T09:00:00.000Z", favorite: true, participants: [{ id: "351910000801", name: "Maria", admin: true, lid: "111@lid" }] });
+  assert.equal(c.status, "snoozed"); assert.equal(c.snoozedUntil, "2026-12-29T09:00:00.000Z"); assert.equal(c.starred, true); assert.equal(c.participants?.[0].lid, "111@lid");
+});
+
+test("contrato (lote H): histórico sem as linhas soltas de reação e de voto", async () => {
+  const { f } = falso([() => sessao(), () => json({ items: [{ id: "A", type: "text", content: { text: "x" }, reactions: [{ actorId: "me", emoji: "👍", fromMe: true }] }, { id: "R", type: "reaction" }, { id: "V", type: "poll_vote" }], nextCursor: null })]);
+  const api = new ApiZt({ sessaoUrl: "/s", fetch: f });
+  const p = await api.mensagens("351910000101", {});
+  assert.deepEqual(p.items.map((m) => m.id), ["A"]); assert.equal(p.items[0].reactions[0].fromMe, true);
   await api.terminar();
 });

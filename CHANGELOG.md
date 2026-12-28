@@ -1,5 +1,17 @@
 # Alterações
 
+## 1.1.0 — 28-12-2026
+
+Usa o que a API v2 do Z·TitusOne passou a dar (lote H). Sem mudanças de atributos nem de eventos para quem incorpora.
+
+- Nova conversa: confirma no WhatsApp se o número existe (`POST /contacts/check`) antes de a abrir; com o número desligado deixa abrir e o envio explica.
+- Histórico com as reações de cada mensagem (já não aparecem linhas soltas de reação ou de voto).
+- Conteúdo estruturado da API: botões, listas, modelos e carrossel (com miniaturas), localização, cartões de contacto, sondagem (pergunta logo; votos a seguir), eventos, notas de voz com a onda.
+- Grupos: nome de quem escreve, nomes nas menções, participantes com administradores no cabeçalho e no painel.
+- Citações com o nome de quem foi citado e o tipo (nota de voz, foto…).
+- Favoritas guardadas no servidor (partilhadas pela equipa); as que estavam só no browser passam para lá uma vez.
+- «Adiar até…» (estado `snoozed`): a conversa volta sozinha a aberta na hora marcada ou quando chega mensagem; eventos `chat.status_changed` e `note.deleted`.
+
 ## 1.0.0 — 27-12-2026
 
 Primeira versão pública.

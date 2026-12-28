@@ -63,7 +63,7 @@ Para experimentar **sem número nem servidor**, com dados fictícios: `data-demo
 Para fixar a versão e proteger com SRI, use o endereço com versão e o `integrity` que a página https://z.titusone.pt/caixa mostra:
 
 ```html
-<script src="https://z.titusone.pt/caixa/v/1.0.0/caixa.js" integrity="sha384-…" crossorigin="anonymous" data-sessao-url="/api/zt-sessao"></script>
+<script src="https://z.titusone.pt/caixa/v/1.1.0/caixa.js" integrity="sha384-…" crossorigin="anonymous" data-sessao-url="/api/zt-sessao"></script>
 ```
 
 ### B. Elemento (`<zt-caixa>`), com atributos e eventos

@@ -83,6 +83,8 @@ export interface Sondagem {
     }[];
     multiple?: boolean;
     total?: number;
+    /** Veio no DTO da mensagem só com a pergunta e as opções: os votos ainda têm de ser pedidos (GET …/poll). */
+    parcial?: boolean;
 }
 export interface Localizacao {
     latitude: number;
@@ -120,6 +122,12 @@ export interface Mensagem {
     poll?: Sondagem | null;
     location?: Localizacao | null;
     contacts?: CartaoContacto[] | null;
+    /** Pessoas mencionadas: `tag` é o que vem no texto depois do «@» (número ou LID). */
+    mentions?: {
+        id: string;
+        name?: string;
+        tag?: string;
+    }[];
     /** Agente da caixa que enviou (só a equipa vê). */
     agent?: {
         id: string;
@@ -162,6 +170,7 @@ export interface Conversa {
         id: string;
         name?: string;
         admin?: boolean;
+        lid?: string;
     }[];
     optedOut?: boolean;
     blocked?: boolean;

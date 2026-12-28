@@ -1,6 +1,6 @@
 import { type Chave } from "./i18n.js";
 import { type Sessao } from "./tipos.js";
-export declare const VERSAO = "1.0.0";
+export declare const VERSAO = "1.1.0";
 export declare class ZtCaixa extends HTMLElement {
     static get observedAttributes(): string[];
     private sr;
@@ -94,6 +94,7 @@ export declare class ZtCaixa extends HTMLElement {
     private limparPresencas;
     private parar;
     private lerCapacidades;
+    private favServidor;
     private indisponivel;
     /** Funções: as que o atributo `funcoes` desliga (`-polls`) ou a API diz não haver não aparecem (nada de botões mortos). */
     private pode;

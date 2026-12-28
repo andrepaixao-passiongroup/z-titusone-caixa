@@ -9,13 +9,15 @@
 import { TempoReal } from "./tempo-real.js";
 import {
   ErroApi, type Agente, type ApiCaixa, type Contacto, type Conversa, type EnvioNovo, type EstadoConversa, type EstadoEnvio, type Etiqueta,
-  type Evento, type Mensagem, type NotaInterna, type Pagina, type RespostaRapida, type Sessao, type TipoMensagem,
+  type Evento, type Interativo, type Mensagem, type NotaInterna, type Pagina, type RespostaRapida, type Sessao, type Sondagem, type TipoMensagem,
 } from "./tipos.js";
 
 type Obj = Record<string, unknown>;
 const str = (v: unknown): string => (v === null || v === undefined ? "" : String(v));
 const obj = (v: unknown): Obj => (v && typeof v === "object" ? (v as Obj) : {});
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+/** Um id só com dígitos mostra-se como número; um LID não se mostra (não é um telefone). */
+const numeroVisivel = (id: string): string => (/^\d{8,15}$/.test(id) ? `+${id}` : "");
 
 // ---------------------------------------------------------------- normalização (exportada para os testes)
 
@@ -43,16 +45,51 @@ const TIPOS: Record<string, TipoMensagem> = {
 };
 export function normalizarTipo(v: unknown): TipoMensagem { return TIPOS[str(v).toLowerCase()] ?? (str(v) ? "unknown" : "text"); }
 
+/** Botões do DTO (`{ id, text, type, url, phone, code }`) → botões da caixa. */
+function normBotoes(v: unknown): NonNullable<Interativo["buttons"]> {
+  return arr(v).map((x) => { const b = obj(x); const t = str(b.type); return { id: str(b.id) || undefined, text: str(b.text ?? b.title ?? b.displayText), type: (["reply", "url", "call", "copy"].includes(t) ? t : "reply") as "reply", url: str(b.url) || undefined }; }).filter((b) => b.text);
+}
+/** `interactive` da API v2 (botões, lista, modelo, native flow, carrossel) → modelo da caixa. As respostas (`kind: "reply"`) não têm corpo próprio. */
+export function normalizarInterativo(v: unknown): Interativo | null {
+  if (!v || typeof v !== "object") return null;
+  const i = obj(v);
+  if (str(i.kind) === "reply") return null;
+  const lista = i.list ? obj(i.list) : null;
+  const r: Interativo = {
+    header: str(i.header) || undefined, body: str(i.body) || undefined, footer: str(i.footer) || undefined,
+    buttons: normBotoes(i.buttons),
+    list: lista ? { button: str(lista.button), sections: arr(lista.sections).map((x) => { const sc = obj(x); return { title: str(sc.title) || undefined, rows: arr(sc.rows).map((y) => { const rw = obj(y); return { id: str(rw.id) || undefined, title: str(rw.title), description: str(rw.description) || undefined }; }) }; }) } : undefined,
+    cards: arr(i.cards).map((x) => { const k = obj(x); return { header: str(k.header) || undefined, image: str(k.image ?? k.thumbnail) || undefined, body: str(k.body) || undefined, buttons: normBotoes(k.buttons) }; }),
+  };
+  if (!r.buttons?.length) delete r.buttons;
+  if (!r.cards?.length) delete r.cards;
+  return r;
+}
+/** `poll` da API (`question`, `options[{name}]`, `maxSelections`) ou já com votos (`name`, `options[{name, votes}]`) → sondagem da caixa. */
+export function normalizarSondagem(v: unknown): Sondagem | null {
+  if (!v || typeof v !== "object") return null;
+  const p = obj(v);
+  const ops = arr(p.options).map((x) => { const o = obj(x); const voters = arr(o.voters).map(str); return { name: str(o.name ?? o.optionName), votes: Number(o.votes ?? voters.length) || 0, voters, mine: o.mine === true }; });
+  const comVotos = arr(p.options).some((x) => obj(x).votes !== undefined);
+  const max = p.maxSelections !== undefined ? Number(p.maxSelections) : undefined;
+  return { name: str(p.name ?? p.question), options: ops, multiple: typeof p.multiple === "boolean" ? p.multiple : max !== undefined ? max !== 1 : false,
+    total: p.total !== undefined ? Number(p.total) : undefined, ...(comVotos ? {} : { parcial: true }) };
+}
+
 export function normalizarMensagem(raw: unknown): Mensagem {
   const r = obj(raw);
   const c = obj(r.content);
   const fromMe = typeof r.fromMe === "boolean" ? r.fromMe : r.direction === "outbound";
-  let type = normalizarTipo(r.type);
-  if (r.viewOnce === true || c.viewOnce === true) type = type === "text" ? type : type;
-  const autor = r.author && typeof r.author === "object" ? obj(r.author) : typeof r.author === "string" && r.author ? { id: r.author } : null;
   const media = obj(r.media ?? c.media);
+  let type = normalizarTipo(r.type);
+  // A API v2 diz «audio» para as notas de voz e marca-as com media.ptt.
+  if (type === "audio" && media.ptt === true) type = "voice";
+  if (type === "video" && media.gif === true) type = "gif";
+  const autor = r.author && typeof r.author === "object" ? obj(r.author) : typeof r.author === "string" && r.author ? { id: r.author } : null;
   const temMedia = Object.keys(media).length > 0 || ["image", "video", "gif", "audio", "voice", "document", "sticker"].includes(type);
   const quoted = r.quoted ? obj(r.quoted) : r.quotedMessageId ? { id: r.quotedMessageId } : null;
+  const autorCitado = quoted ? (quoted.author && typeof quoted.author === "object" ? obj(quoted.author) : null) : null;
+  const evento = r.event ? obj(r.event) : null;
   const agente = r.agent ? obj(r.agent) : r.agentId ? { id: r.agentId, name: r.agentName } : null;
   return {
     id: str(r.id ?? r.messageId),
@@ -61,24 +98,27 @@ export function normalizarMensagem(raw: unknown): Mensagem {
     fromMe,
     author: autor ? { id: str(autor.id), name: str(autor.name) || undefined } : r.authorId ? { id: str(r.authorId), name: str(r.authorName ?? r.senderName) || undefined } : null,
     type,
-    text: (r.text ?? c.text ?? c.caption ?? r.caption ?? null) as string | null,
+    text: (r.text ?? c.text ?? c.caption ?? r.caption ?? (evento ? evento.name : null) ?? null) as string | null,
     media: temMedia ? {
       mime: str(media.mime ?? media.mimeType) || undefined, name: str(media.name ?? media.fileName ?? c.fileName) || undefined,
       bytes: Number(media.bytes ?? media.size ?? 0) || undefined, seconds: Number(media.seconds ?? media.duration ?? 0) || undefined,
       width: Number(media.width ?? 0) || undefined, height: Number(media.height ?? 0) || undefined,
       thumbnail: str(media.thumbnail) ? (str(media.thumbnail).startsWith("data:") ? str(media.thumbnail) : `data:image/jpeg;base64,${str(media.thumbnail)}`) : undefined,
-      url: str(media.url) || undefined, pages: Number(media.pages ?? 0) || undefined, waveform: arr(media.waveform).map(Number),
+      url: str(media.url ?? media.contentUrl) || undefined, pages: Number(media.pages ?? 0) || undefined, waveform: arr(media.waveform).map(Number),
     } : null,
-    quoted: quoted ? { id: str(quoted.id), preview: str(quoted.preview ?? quoted.text) || undefined, author: str(quoted.author ?? quoted.authorName) || undefined, type: quoted.type ? normalizarTipo(quoted.type) : undefined, fromMe: quoted.fromMe === true } : null,
+    quoted: quoted ? { id: str(quoted.id), preview: str(quoted.preview ?? quoted.text) || undefined,
+      author: (autorCitado ? str(autorCitado.name) || numeroVisivel(str(autorCitado.id)) : str(quoted.author ?? quoted.authorName)) || undefined,
+      type: quoted.type ? normalizarTipo(quoted.type) : undefined, fromMe: quoted.fromMe === true } : null,
     reactions: arr(r.reactions).map((x) => { const o = obj(x); return { emoji: str(o.emoji), by: str(o.by ?? o.actorId), byName: str(o.byName ?? o.name) || undefined, fromMe: o.fromMe === true || o.actorId === "me" }; }).filter((x) => x.emoji),
     status: normalizarEstado(r.status ?? r.state, fromMe),
     edited: r.edited === true, deleted: r.deleted === true || (!!r.deleted && typeof r.deleted === "object") || r.revoked === true || str(r.type) === "revoked",
     starred: r.starred === true, pinned: r.pinned === true,
     viewOnce: r.viewOnce === true || c.viewOnce === true || media.viewOnce === true,
-    interactive: r.interactive ? (obj(r.interactive) as Mensagem["interactive"]) : null,
-    poll: r.poll ? (obj(r.poll) as unknown as Mensagem["poll"]) : null,
+    interactive: normalizarInterativo(r.interactive),
+    poll: normalizarSondagem(r.poll),
     location: r.location ? (obj(r.location) as unknown as Mensagem["location"]) : (c.latitude !== undefined ? { latitude: Number(c.latitude), longitude: Number(c.longitude), name: str(c.name) || undefined, address: str(c.address) || undefined } : null),
-    contacts: r.contacts ? (arr(r.contacts) as Mensagem["contacts"]) : null,
+    contacts: r.contacts ? arr(r.contacts).map((x) => { const k = obj(x); const p0 = obj(arr(k.phones)[0]); return { name: str(k.name) || "—", phone: str(k.phone ?? p0.waId ?? p0.number) || undefined, org: str(k.org) || undefined }; }) : null,
+    mentions: arr(r.mentions).map((x) => { const o = obj(x); return { id: str(o.id), name: str(o.name) || undefined, tag: str(o.tag) || undefined }; }).filter((x) => x.id),
     agent: agente ? { id: str(agente.id), name: str(agente.name) || undefined } : null,
     internal: r.internal === true || type === "note",
     timestamp: str(r.timestamp ?? r.occurredAt ?? r.createdAt) || new Date().toISOString(),
@@ -104,8 +144,8 @@ export function normalizarConversa(raw: unknown): Conversa {
     labels: arr(r.labels).map((x) => (typeof x === "object" ? str(obj(x).id) : str(x))),
     assignee: ass && str(ass.id) ? { id: str(ass.id), name: str(ass.name) } : null,
     status: (["open", "pending", "resolved", "snoozed"].includes(str(r.status)) ? str(r.status) : "open") as EstadoConversa,
-    snoozedUntil: str(r.snoozedUntil) || null, isBusiness: r.isBusiness === true, participantsCount: Number(r.participantsCount ?? 0) || undefined,
-    participants: arr(r.participants).map((x) => { const o = obj(x); return { id: str(o.id), name: str(o.name) || undefined, admin: o.admin === true }; }),
+    snoozedUntil: str(r.snoozedUntil ?? r.snoozeUntil) || null, isBusiness: r.isBusiness === true, participantsCount: Number(r.participantsCount ?? 0) || undefined,
+    participants: arr(r.participants).map((x) => { const o = obj(x); return { id: str(o.id), name: str(o.name) || undefined, admin: o.admin === true, lid: str(o.lid) || undefined }; }),
     optedOut: r.optedOut === true, blocked: r.blocked === true, about: str(r.about) || null, businessNote: str(r.businessNote) || null,
     version: (r.revision ?? r.version ?? null) as string | number | null, ephemeral: Number(r.ephemeral ?? 0) || null,
   };
@@ -275,6 +315,7 @@ export class ApiZt implements ApiCaixa {
     // Devolve os nomes disponíveis e, com «!» à frente, os que a API diz NÃO estarem disponíveis (a caixa esconde-os).
     if (itens) for (const x of itens) { const o = obj(x); const n = str(o.name ?? o.id ?? o.capability); if (!n) continue; s.add(o.supported === false || o.available === false ? `!${n}` : n); }
     else for (const [k, v] of Object.entries(obj(r.capabilities ?? r))) { const o = obj(v); s.add(v === false || o.supported === false || o.available === false ? `!${k}` : k); }
+    this.favoritasNoServidor = s.has("chats.favorite");
     return s;
   }
   async saude(): Promise<{ connected: boolean }> { const r = obj(await this.pedido("GET", "/health")); return { connected: r.connected !== false }; }
@@ -295,7 +336,8 @@ export class ApiZt implements ApiCaixa {
   }
   async mensagens(chatId: string, f: { cursor?: string | null; after?: string; limit?: number }): Promise<Pagina<Mensagem>> {
     const r = obj(await this.pedido("GET", `/chats/${encodeURIComponent(chatId)}/messages`, { consulta: { limit: f.limit ?? 50, cursor: f.cursor, from: f.after, order: f.after ? "asc" : "desc" } }));
-    return { items: arr(r.items).map(normalizarMensagem), nextCursor: (r.nextCursor as string) ?? null };
+    // As reações e os votos chegam dentro da mensagem a que pertencem (`reactions[]`, GET …/poll): as linhas soltas não se mostram.
+    return { items: arr(r.items).filter((x) => !["reaction", "poll_vote"].includes(str(obj(x).type))).map(normalizarMensagem), nextCursor: (r.nextCursor as string) ?? null };
   }
   async mensagem(id: string): Promise<Mensagem> { return normalizarMensagem(await this.pedido("GET", `/messages/${encodeURIComponent(id)}`)); }
   async pesquisar(f: { q: string; chatId?: string; type?: string; starred?: boolean; limit?: number }): Promise<Pagina<Mensagem>> {
@@ -312,6 +354,8 @@ export class ApiZt implements ApiCaixa {
     return { items, nextCursor: (r.nextCursor as string) ?? null };
   }
   private semPesquisaCompleta = false;
+  /** O servidor guarda as conversas favoritas (`chats.favorite`); sem isso ficam no browser. */
+  favoritasNoServidor = false;
   async sondagem(id: string) {
     const r = obj(await this.pedido("GET", `/messages/${encodeURIComponent(id)}/poll`));
     const max = Number(r.maxSelections ?? 1);
@@ -340,10 +384,10 @@ export class ApiZt implements ApiCaixa {
     try {
       const r = obj(await this.pedido("POST", "/contacts/check", { corpo: { phones: [n] } }));
       const x = obj(arr(r.results ?? r.items)[0]);
-      return { exists: x.exists !== false, chatId: str(x.chatId ?? x.phone ?? n), name: str(x.name) || null };
+      return { exists: x.exists !== false && x.valid !== false, chatId: str(x.chatId ?? x.phone ?? n), name: str(x.name) || null };
     } catch (e) {
-      // Sem a rota de verificação, deixa abrir (o envio falha com o motivo certo se o número não tiver WhatsApp).
-      if ([404, 405, 501].includes((e as ErroApi).status)) return { exists: true, chatId: n, name: null };
+      // Sem a rota de verificação (ou com o número desligado, 409), deixa abrir: o envio falha com o motivo certo.
+      if ([404, 405, 409, 501].includes((e as ErroApi).status)) return { exists: true, chatId: n, name: null };
       throw e;
     }
   }
@@ -394,7 +438,9 @@ export class ApiZt implements ApiCaixa {
     if (p.pinned !== undefined) corpo.pinned = p.pinned;
     if (p.mutedUntil !== undefined) corpo.muteUntil = p.mutedUntil === null ? null : p.mutedUntil === -1 ? "forever" : new Date(p.mutedUntil).toISOString();
     if (p.markedUnread !== undefined) corpo.unread = p.markedUnread;
-    if (!Object.keys(corpo).length) return; // «favorita» é guardada no browser (o WhatsApp não a expõe ao dispositivo ligado)
+    // Favorita: no servidor (`favorite`) quando ele a guarda; senão fica no browser (o WhatsApp não a expõe ao dispositivo ligado).
+    if (p.starred !== undefined && this.favoritasNoServidor) corpo.favorite = p.starred;
+    if (!Object.keys(corpo).length) return;
     await this.pedido("PATCH", `/chats/${encodeURIComponent(id)}`, { corpo, chave: novaChave() });
   }
   async limparConversa(id: string) { await this.pedido("POST", `/chats/${encodeURIComponent(id)}/clear`, { chave: novaChave() }); }
@@ -417,9 +463,10 @@ export class ApiZt implements ApiCaixa {
   async atribuir(chatId: string, agenteId: string | null, versao?: string | number | null) {
     await this.pedido("PATCH", `/chats/${encodeURIComponent(chatId)}/assignment`, { corpo: { assignee: agenteId, ...(versao !== undefined && versao !== null ? { revision: Number(versao) } : {}) }, chave: novaChave() });
   }
-  async mudarEstado(chatId: string, estado: EstadoConversa, _ate?: string | null, versao?: string | number | null) {
-    if (estado === "snoozed") throw new ErroApi(501, "CAPABILITY_UNAVAILABLE", "Adiar não existe na API.");
-    await this.pedido("PATCH", `/chats/${encodeURIComponent(chatId)}/assignment`, { corpo: { status: estado, ...(versao !== undefined && versao !== null ? { revision: Number(versao) } : {}) }, chave: novaChave() });
+  /** Estado de atendimento; «Adiar» = `status: "snoozed"` com `snoozeUntil` (a API reabre sozinha nessa hora ou quando chega mensagem). */
+  async mudarEstado(chatId: string, estado: EstadoConversa, ate?: string | null, versao?: string | number | null) {
+    if (estado === "snoozed" && !ate) throw new ErroApi(400, "VALIDATION_ERROR", "Falta a data até quando adiar.");
+    await this.pedido("PATCH", `/chats/${encodeURIComponent(chatId)}/assignment`, { corpo: { status: estado, ...(estado === "snoozed" ? { snoozeUntil: ate } : {}), ...(versao !== undefined && versao !== null ? { revision: Number(versao) } : {}) }, chave: novaChave() });
   }
   async criarNota(chatId: string, text: string, chave: string) { return normNota(await this.pedido("POST", `/chats/${encodeURIComponent(chatId)}/notes`, { corpo: { text }, chave }), chatId); }
   async apagarNota(chatId: string, id: string) { await this.pedido("DELETE", `/chats/${encodeURIComponent(chatId)}/notes/${encodeURIComponent(id)}`, { chave: novaChave() }); }

@@ -13,7 +13,7 @@ import { NOMES_IDIOMAS, Tradutor, diasEntre, escolherIdioma, type Chave } from "
 import { MARCA_ZT, icone } from "./icones.js";
 import { ErroApi, type Agente, type ApiCaixa, type Conversa, type EstadoConversa, type Etiqueta, type Evento, type Mensagem, type NotaInterna, type RespostaRapida, type Sessao } from "./tipos.js";
 
-export const VERSAO = "1.0.0";
+export const VERSAO = "1.1.0";
 const LIGACAO_ZT = "https://z.titusone.pt/?utm_source=caixa&utm_medium=rodape&ref=caixa";
 
 interface Defs { tema: "escuro" | "claro" | "sistema"; letra: "pequena" | "normal" | "grande"; enterEnvia: boolean; duploClique: boolean; aEscrever: boolean; notif: boolean; som: boolean; preverTexto: boolean; soAtribuidas: boolean }
@@ -196,10 +196,9 @@ export class ZtCaixa extends HTMLElement {
       const [, ag, et, rr, sa] = await Promise.allSettled([
         this.carregarLista(true),
         this.api.agentes(), this.api.etiquetas(), this.api.respostasRapidas(), this.api.saude(),
-        this.api.capacidades().then((c) => this.lerCapacidades(c)),
+        this.api.capacidades().then((c) => this.lerCapacidades(c)).catch(() => { if (!this.api?.demo) this.indisponiveis.add("snooze"); }),
       ]);
       if (ag.status === "fulfilled") { this.agentes = ag.value; for (const c of this.conversas.values()) this.fixarNomes(c); } else this.indisponivel("assignment", ag.reason);
-      if (!this.api.demo) this.indisponiveis.add("snooze"); // o contrato não tem «adiar»
       if (et.status === "fulfilled") this.etiquetas = et.value; else this.indisponivel("labels", et.reason);
       if (rr.status === "fulfilled") this.respostas = rr.value; else this.indisponivel("quick-replies", rr.reason);
       if (sa.status === "fulfilled") this.numeroLigado = sa.value.connected;
@@ -243,7 +242,16 @@ export class ZtCaixa extends HTMLElement {
       "presence.subscribe": ["presence-subscribe"], "business_note.write": ["business-note"], "messages.send_types_extended": [],
     };
     for (const x of c) if (x.startsWith("!")) { const n = x.slice(1); this.indisponiveis.add(n); for (const f of mapa[n] ?? []) this.indisponiveis.add(f); }
+    // «Adiar» só com um servidor que tenha o estado snoozed (crm.snooze); a demonstração tem sempre.
+    if (!this.api?.demo && !c.has("crm.snooze")) this.indisponiveis.add("snooze");
+    // Favoritas no servidor: as que estavam guardadas só neste browser passam para lá (uma vez) e deixam de ficar no browser.
+    if (this.favServidor()) {
+      const loc = this.favoritasLocais();
+      for (const id of loc) { const cv = this.conversas.get(id); if (cv) cv.starred = true; void this.api?.alterarConversa(id, { starred: true }).catch(() => undefined); }
+      if (loc.size) { try { localStorage.removeItem(this.chaveFav()); } catch { /* sem armazenamento */ } this.agendarLista(); }
+    }
   }
+  private favServidor(): boolean { return (this.api as ApiZt | null)?.favoritasNoServidor === true; }
   private indisponivel(f: string, e?: unknown) {
     const s = (e as ErroApi | undefined)?.status;
     if (s === undefined || [404, 405, 501].includes(s) || (e as ErroApi)?.code === "CAPABILITY_UNAVAILABLE") this.indisponiveis.add(f);
@@ -283,7 +291,7 @@ export class ZtCaixa extends HTMLElement {
   private agentePorId(id: string): Agente { const a = this.agentes.find((x) => x.id === id); return a ? { id: a.id, name: a.name, role: a.role } : { id, name: id }; }
   private fixarNomes(c: Conversa): Conversa {
     if (c.assignee && (!c.assignee.name || c.assignee.name === c.assignee.id)) c.assignee = this.agentePorId(c.assignee.id);
-    if (this.favoritasLocais().has(c.id)) c.starred = true;
+    if (!this.favServidor() && this.favoritasLocais().has(c.id)) c.starred = true;
     return c;
   }
   private chaveFav() { return `zt-caixa:fav:${(this.api as ApiZt | null)?.instancia ?? "demo"}`; }
@@ -377,10 +385,12 @@ export class ZtCaixa extends HTMLElement {
             if (typeof ch.unread === "number") atual.unread = ch.unread;
             if (typeof ch.markedUnread === "boolean") atual.markedUnread = ch.markedUnread;
             if (typeof ch.name === "string") atual.name = ch.name;
+            if (typeof ch.favorite === "boolean") atual.starred = ch.favorite;
             if (ch.cleared) { this.msgs.set(cid, []); atual.lastMessage = null; if (cid === this.aberta) this.renderMensagens("manter"); }
-          } else if (atual && tipo === "chat.assigned") {
-            if ("assignee" in d) atual.assignee = d.assignee ? this.agentePorId(String(typeof d.assignee === "object" ? (d.assignee as { id?: string }).id : d.assignee)) : null;
+          } else if (atual && (tipo === "chat.assigned" || tipo === "chat.status_changed")) {
+            if (tipo === "chat.assigned" && "assignee" in d) atual.assignee = d.assignee ? this.agentePorId(String(typeof d.assignee === "object" ? (d.assignee as { id?: string }).id : d.assignee)) : null;
             if (d.status) atual.status = String(d.status) as EstadoConversa;
+            if ("snoozeUntil" in d || d.status) atual.snoozedUntil = atual.status === "snoozed" && d.snoozeUntil ? String(d.snoozeUntil) : null;
             if (d.revision !== undefined) atual.version = d.revision as number;
           } else if (atual && (tipo === "chat.resolved" || tipo === "chat.reopened")) {
             atual.status = tipo === "chat.resolved" ? "resolved" : "open";
@@ -778,6 +788,12 @@ export class ZtCaixa extends HTMLElement {
       sub(); this.relogioPresencaChat = setInterval(sub, 9 * 60_000);
     }
     if (this.pode("internal-notes")) void this.api.notas(id).then((n) => { this.notas.set(id, n); this.juntarNotas(id); }).catch((e) => this.indisponivel("internal-notes", e));
+    // Grupos: os participantes (nomes, administradores) vêm em GET /chats/{id}; servem o cabeçalho, as menções e o painel.
+    if (c?.kind === "group" && !c.participants?.length) void this.api.conversa(id).then((n) => {
+      const atual = this.conversas.get(id); if (!atual) return;
+      atual.participants = n.participants; atual.participantsCount = n.participantsCount ?? n.participants?.length; if (!atual.name && n.name) atual.name = n.name;
+      if (this.aberta === id) { this.renderCabecalho(); this.renderMensagens("manter"); if (this.painel === "contacto") this.renderPainel(); }
+    }).catch(() => undefined);
     setTimeout(() => { if (this.largura !== "estreita") (this.$("[data-texto]") as HTMLTextAreaElement | null)?.focus(); }, 20);
   }
 
@@ -927,7 +943,9 @@ export class ZtCaixa extends HTMLElement {
     const focoSel = foco?.closest?.("[data-msgs]") ? { id: foco.dataset.id, a: foco.dataset.a } : null;
     const topo = area.scrollTop, fundo = area.scrollHeight - area.scrollTop;
     const mencoes: Record<string, string> = {};
-    for (const p of c?.participants ?? []) if (p.name) mencoes[p.id] = p.name;
+    for (const p of c?.participants ?? []) if (p.name) { mencoes[p.id] = p.name; const lid = p.lid; if (lid) mencoes[lid.split("@")[0]] = p.name; }
+    // Menções que vêm na própria mensagem (o texto traz «@<número ou LID>»; a API diz o nome).
+    for (const m of l) for (const x of m.mentions ?? []) if (x.name) { mencoes[x.tag ?? x.id] = x.name; mencoes[x.id] = x.name; }
     let h = "";
     if (this.cursoresMsgs.get(id)) h += `<button class="carregar-antigas" data-a="antigas">${esc(t.t("carregarAntigas"))}</button>`;
     let diaAnt = ""; let autorAnt = ""; let fromMeAnt: boolean | null = null; let tipoAnt = "";
@@ -963,7 +981,7 @@ export class ZtCaixa extends HTMLElement {
   private async carregarMedias(caixa: HTMLElement, l: Mensagem[]) {
     if (!this.api) return;
     // Sondagens: os votos vêm de GET /messages/{id}/poll.
-    if (this.api.sondagem) for (const m of l) if (m.type === "poll" && !m.poll && !this.sondagensPedidas.has(m.id)) {
+    if (this.api.sondagem) for (const m of l) if (m.type === "poll" && (!m.poll || m.poll.parcial) && !this.sondagensPedidas.has(m.id)) {
       this.sondagensPedidas.add(m.id);
       void this.api.sondagem(m.id).then((p) => { m.poll = p; if (this.aberta === m.chatId) this.renderMensagens("manter"); }).catch(() => undefined);
     }
@@ -1671,7 +1689,7 @@ export class ZtCaixa extends HTMLElement {
     if (p.pinned && [...this.conversas.values()].filter((x) => x.pinned).length >= 3) { this.aviso(this.t.t("maxFixadas")); return; }
     const antes: Partial<Conversa> = {}; for (const k of Object.keys(p) as (keyof Conversa)[]) (antes as Record<string, unknown>)[k] = c[k];
     Object.assign(c, p); this.agendarLista(); if (c.id === this.aberta) this.renderCabecalho();
-    if (p.starred !== undefined) this.guardarFavorita(c.id, p.starred);
+    if (p.starred !== undefined && !this.favServidor()) this.guardarFavorita(c.id, p.starred);
     if (p.archived && c.id === this.aberta && this.largura === "estreita") this.fecharConversa();
     try { await this.api.alterarConversa(c.id, p); }
     catch (e) {

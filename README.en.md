@@ -51,7 +51,7 @@ Done. To try it **without a number or a server**, with made-up data: `data-demo`
 
 ## Three ways to embed
 
-- **Script** (one line, above). For a pinned version with SRI: `https://z.titusone.pt/caixa/v/1.0.0/caixa.js` with the `integrity` hash shown on https://z.titusone.pt/caixa.
+- **Script** (one line, above). For a pinned version with SRI: `https://z.titusone.pt/caixa/v/1.1.0/caixa.js` with the `integrity` hash shown on https://z.titusone.pt/caixa.
 - **Element**: `<zt-caixa sessao-url="/api/zt-sessao" lang="en" tema="dark"></zt-caixa>` (npm: `@titusone/caixa`). **React**: `@titusone/caixa-react` → `<Caixa sessaoUrl="/api/zt-sessao" />`.
 - **Iframe**: `<iframe src="https://z.titusone.pt/caixa/embed#origem=https%3A%2F%2Fcrm.your-site.com&lang=en">`. The session is created with `origins: ["https://z.titusone.pt"]`; your page hands it over with `postMessage({ type: "zt:sessao", sessao }, "https://z.titusone.pt")` when the inbox sends `zt:pedir-sessao`. Only messages from the declared origin and of known types are accepted. See [`exemplos/iframe/pai.html`](exemplos/iframe/pai.html).
 
