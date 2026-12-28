@@ -1,7 +1,7 @@
 {
   "name": "@titusone/caixa",
-  "version": "1.2.0",
-  "description": "Caixa Z·TitusOne: caixa de conversas de WhatsApp, fiel ao WhatsApp Web, para embutir em qualquer site, CRM ou software. Web Component <zt-caixa>, sem dependências.",
+  "version": "1.2.1",
+  "description": "Caixa Z — TitusOne: caixa de conversas de WhatsApp, fiel ao WhatsApp Web, para embutir em qualquer site, CRM ou software. Web Component <zt-caixa>, sem dependências.",
   "license": "MIT",
   "type": "module",
   "main": "dist/caixa.esm.js",

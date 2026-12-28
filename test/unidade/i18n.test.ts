@@ -27,7 +27,7 @@ test("os 7 idiomas têm todas as chaves", () => {
 });
 
 test("glossário do WhatsApp", () => {
-  const g: Record<string, [string, string, string]> = { "pt-PT": ["Escreva uma mensagem", "a escrever…", "com Z·TitusOne"], "pt-BR": ["Digite uma mensagem", "digitando…", "com Z·TitusOne"], en: ["Type a message", "typing…", "with Z·TitusOne"], es: ["Escribe un mensaje", "escribiendo…", "con Z·TitusOne"], fr: ["Tapez un message", "écrit…", "avec Z·TitusOne"], it: ["Scrivi un messaggio", "sta scrivendo…", "con Z·TitusOne"], de: ["Nachricht schreiben", "schreibt…", "mit Z·TitusOne"] };
+  const g: Record<string, [string, string, string]> = { "pt-PT": ["Escreva uma mensagem", "a escrever…", "com Z"], "pt-BR": ["Digite uma mensagem", "digitando…", "com Z"], en: ["Type a message", "typing…", "with Z"], es: ["Escribe un mensaje", "escribiendo…", "con Z"], fr: ["Tapez un message", "écrit…", "avec Z"], it: ["Scrivi un messaggio", "sta scrivendo…", "con Z"], de: ["Nachricht schreiben", "schreibt…", "mit Z"] };
   for (const [l, [a, b, c]] of Object.entries(g)) { const t = new Tradutor(l); assert.equal(t.t("escreva"), a); assert.equal(t.t("aEscrever"), b); assert.equal(t.t("poweredBy"), c); }
 });
 

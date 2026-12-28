@@ -1,9 +1,9 @@
-# Caixa Z·TitusOne
+# Caixa Z — TitusOne
 
 **A caixa de conversas de WhatsApp, fiel ao WhatsApp Web, para embutir no seu site, CRM ou software com uma linha de código.**
 Grátis e aberta (licença MIT). Vários agentes no mesmo número: atribuição, estado da conversa e notas internas.
 
-> **Precisa de um número Z·TitusOne:** https://z.titusone.pt/comecar
+> **Precisa de um número Z:** https://z.titusone.pt/comecar
 > O software é grátis; o serviço (o número de WhatsApp e o alojamento) é pago.
 
 [English version](README.en.md) · [Demonstração ao vivo](https://z.titusone.pt/caixa) · [Documentação da API](https://z.titusone.pt/docs)
@@ -14,7 +14,7 @@ Grátis e aberta (licença MIT). Vários agentes no mesmo número: atribuição,
 
 ### 1. No seu servidor: a rota que emite a sessão (20 linhas)
 
-O browser **nunca** recebe o token da instância nem o da conta. A caixa pede uma **sessão curta** (`zte_…`, 15 minutos, presa à origem do seu site) a uma rota **sua**, que a pede à Z·TitusOne com a credencial guardada no servidor:
+O browser **nunca** recebe o token da instância nem o da conta. A caixa pede uma **sessão curta** (`zte_…`, 15 minutos, presa à origem do seu site) a uma rota **sua**, que a pede à Z com a credencial guardada no servidor:
 
 ```js
 // Node 18+ / Express — exemplo completo em exemplos/node-express
@@ -197,9 +197,9 @@ A caixa mostra os limites; **quem os aplica é a API**, para ninguém os contorn
 
 ---
 
-## «com Z·TitusOne»
+## «com Z»
 
-A versão grátis mostra, sempre visível, um rodapé discreto «com Z·TitusOne» (no fim da lista e no ecrã de boas-vindas), com ligação a `https://z.titusone.pt/?utm_source=caixa`. Não há opção para o esconder nesta versão. Nunca aparece dentro das mensagens e nunca é enviado aos seus clientes pelo WhatsApp.
+A versão grátis mostra, sempre visível, um rodapé discreto «com Z» (no fim da lista e no ecrã de boas-vindas), com ligação a `https://z.titusone.pt/?utm_source=caixa`. Não há opção para o esconder nesta versão. Nunca aparece dentro das mensagens e nunca é enviado aos seus clientes pelo WhatsApp.
 
 ---
 
@@ -221,4 +221,4 @@ Só documentação e exemplos (este repositório e https://z.titusone.pt/docs). 
 
 ## Licença
 
-MIT © Passion Group / Z·TitusOne. Veja [LICENSE](LICENSE).
+MIT © Passion Group / Z. Veja [LICENSE](LICENSE).

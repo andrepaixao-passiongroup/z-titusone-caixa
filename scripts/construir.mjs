@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-const banner = `/*! Caixa Z·TitusOne v${pkg.version} | MIT | https://z.titusone.pt/caixa | Precisa de um número Z·TitusOne: https://z.titusone.pt/comecar */`;
+const banner = `/*! Caixa Z — TitusOne v${pkg.version} | MIT | https://z.titusone.pt/caixa | Precisa de um número Z: https://z.titusone.pt/comecar */`;
 mkdirSync("dist", { recursive: true });
 const comum = { entryPoints: ["src/index.ts"], bundle: true, minify: true, target: ["es2020", "chrome90", "firefox90", "safari15"], legalComments: "none", banner: { js: banner }, define: { "process.env.NODE_ENV": '"production"' } };
 await build({ ...comum, format: "iife", outfile: "dist/caixa.js" });

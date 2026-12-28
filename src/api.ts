@@ -1,5 +1,5 @@
 /**
- * Cliente da API v2 do Z·TitusOne para o browser. TODAS as chamadas da caixa passam por aqui
+ * Cliente da API v2 do Z para o browser. TODAS as chamadas da caixa passam por aqui
  * (é o único sítio a ajustar se o contrato da API mudar).
  *
  * Segurança: o browser nunca vê o token da instância nem o da conta. A caixa pede uma sessão curta (`zte_…`)

@@ -66,7 +66,7 @@ export function icone(nome: string, extra = ""): string {
   return `<svg class="ico ${extra}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[nome] ?? ""}</svg>`;
 }
 
-/** Azulejo do Z·TitusOne (coral #F2555A, do manual da marca), em linha: é o símbolo em tamanho pequeno («com Z·TitusOne»),
+/** Azulejo do Z (coral #F2555A, do manual da marca), em linha: é o símbolo em tamanho pequeno («com Z»),
  *  onde o gorila não fica legível (regra TitusOne, 28-12-2026: o gorila original nunca abaixo de 128 px). */
 export const MARCA_ZT = '<svg class="marca-zt" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><clipPath id="zt-az"><rect width="48" height="48" rx="13"/></clipPath></defs><rect width="48" height="48" rx="13" fill="#F2555A"/><polygon points="0,0 25,0 0,17" fill="#FFFFFF" fill-opacity=".24" clip-path="url(#zt-az)"/><g transform="translate(12 12)"><g fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"><path d="M5.5 4.5h13L21 7v7.5L18.5 17H12l-5 4v-4H5.5L3 14.5V7z"/><path fill="#FFFFFF" stroke="none" d="M7 17h5l-5 4z"/><path d="M9 8.6h6l-6 4.8h6"/></g></g></svg>';
 /** O gorila original, com TODAS as linhas, só recolorido (claro ou escuro conforme o tema), a 128 px: no ecrã de boas-vindas. */

@@ -1,5 +1,5 @@
 /**
- * Modelo interno da caixa. A API v2 do Z·TitusOne é normalizada para estes tipos em `api.ts`,
+ * Modelo interno da caixa. A API v2 do Z é normalizada para estes tipos em `api.ts`,
  * para a interface não depender da forma exata do DTO (que pode crescer sem partir a caixa).
  */
 

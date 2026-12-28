@@ -1,5 +1,5 @@
 /**
- * <zt-caixa>: a caixa de conversas Z·TitusOne (Custom Element com Shadow DOM, sem frameworks).
+ * <zt-caixa>: a caixa de conversas Z (Custom Element com Shadow DOM, sem frameworks).
  * Fiel ao WhatsApp Web: lista, conversa, barra de escrever, painel direito, atalhos e telemóvel a 390 px.
  * Mais a caixa partilhada: atribuição, estado da conversa, notas internas e autoria por agente.
  */
@@ -13,7 +13,7 @@ import { NOMES_IDIOMAS, Tradutor, diasEntre, escolherIdioma, type Chave } from "
 import { MARCA_ZT, GORILA_ZT, icone } from "./icones.js";
 import { ErroApi, type Agente, type ApiCaixa, type Conversa, type EstadoConversa, type Etiqueta, type Evento, type Mensagem, type NotaInterna, type RespostaRapida, type Sessao } from "./tipos.js";
 
-export const VERSAO = "1.2.0";
+export const VERSAO = "1.2.1";
 const LIGACAO_ZT = "https://z.titusone.pt/?utm_source=caixa&utm_medium=rodape&ref=caixa";
 
 interface Defs { tema: "escuro" | "claro" | "sistema"; letra: "pequena" | "normal" | "grande"; enterEnvia: boolean; duploClique: boolean; aEscrever: boolean; notif: boolean; som: boolean; preverTexto: boolean; soAtribuidas: boolean }

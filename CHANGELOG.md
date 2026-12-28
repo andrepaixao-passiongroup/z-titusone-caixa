@@ -1,5 +1,9 @@
 # Alterações
 
+## 1.2.1 — 28-12-2026
+
+- Nome simples: a etiqueta da caixa passa a «com Z» (o produto chama-se Z, da família TitusOne). Sem mudanças de atributos nem de eventos.
+
 ## 1.2.0 — 28-12-2026
 
 Estilo TitusOne (o mesmo dos sites da família): sem mudanças de atributos nem de eventos para quem incorpora.

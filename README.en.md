@@ -1,9 +1,9 @@
-# Z·TitusOne Inbox
+# Z — TitusOne Inbox
 
 **A WhatsApp inbox that looks and behaves like WhatsApp Web, to embed in your website, CRM or software with one line of code.**
 Free and open source (MIT). Several agents on the same number: assignment, conversation status and internal notes.
 
-> **You need a Z·TitusOne number:** https://z.titusone.pt/comecar
+> **You need a Z number:** https://z.titusone.pt/comecar
 > The software is free; the service (the WhatsApp number and hosting) is paid.
 
 [Versão portuguesa](README.md) · [Live demo](https://z.titusone.pt/caixa) · [API docs](https://z.titusone.pt/docs)
@@ -14,7 +14,7 @@ Free and open source (MIT). Several agents on the same number: assignment, conve
 
 ### 1. On your server: the route that issues the session (20 lines)
 
-The browser **never** receives the instance token or the account token. The inbox asks **your** route for a **short-lived session** (`zte_…`, 15 minutes, bound to your site's origin); your route requests it from Z·TitusOne with the credential kept on the server:
+The browser **never** receives the instance token or the account token. The inbox asks **your** route for a **short-lived session** (`zte_…`, 15 minutes, bound to your site's origin); your route requests it from Z with the credential kept on the server:
 
 ```js
 // Node 18+ / Express — full example in exemplos/node-express
@@ -79,9 +79,9 @@ Methods: `abrirConversa()` / `openChat()`, `definirIdioma()` / `setLang()`, `def
 
 Send cadence per number, 30 sends per minute per agent session (`429` + `Retry-After`), daily cap on first contacts, forward to at most 5 chats, opt-out keywords («STOP», «PARAR»…) block sending (`422 CONSENT_REQUIRED`). Bulk sending and campaigns are not part of the inbox.
 
-## “with Z·TitusOne”
+## “with Z”
 
-The free version always shows a discreet “with Z·TitusOne” footer (end of the chat list and welcome screen), linking to `https://z.titusone.pt/?utm_source=caixa`. There is no option to hide it in this version. It never appears inside messages and is never sent to your customers.
+The free version always shows a discreet “with Z” footer (end of the chat list and welcome screen), linking to `https://z.titusone.pt/?utm_source=caixa`. There is no option to hide it in this version. It never appears inside messages and is never sent to your customers.
 
 ## Development
 
@@ -93,4 +93,4 @@ Documentation and examples only (this repository and https://z.titusone.pt/docs)
 
 ## License
 
-MIT © Passion Group / Z·TitusOne. See [LICENSE](LICENSE).
+MIT © Passion Group / Z. See [LICENSE](LICENSE).

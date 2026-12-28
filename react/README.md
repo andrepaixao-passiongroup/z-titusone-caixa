@@ -1,6 +1,6 @@
 # @titusone/caixa-react
 
-Componente React da **Caixa Z·TitusOne**: a caixa de conversas de WhatsApp, fiel ao WhatsApp Web, para embutir no seu software. Licença MIT.
+Componente React da **Caixa Z — TitusOne**: a caixa de conversas de WhatsApp, fiel ao WhatsApp Web, para embutir no seu software. Licença MIT.
 
 ```bash
 npm i @titusone/caixa @titusone/caixa-react
@@ -25,4 +25,4 @@ export default function Atendimento() {
 
 Para experimentar sem número: `<Caixa demo />`. O token da instância nunca vai para o browser; veja o README principal, secção «Segurança».
 
-Precisa de um número Z·TitusOne: https://z.titusone.pt/comecar
+Precisa de um número Z: https://z.titusone.pt/comecar

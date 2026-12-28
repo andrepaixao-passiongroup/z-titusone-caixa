@@ -1,5 +1,5 @@
 // @titusone/caixa-react — invólucro fino do Web Component <zt-caixa> (sem JSX, sem passo de compilação).
-// Licença MIT. Precisa de um número Z·TitusOne: https://z.titusone.pt/comecar
+// Licença MIT. Precisa de um número Z: https://z.titusone.pt/comecar
 import { createElement, forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import "@titusone/caixa";
 

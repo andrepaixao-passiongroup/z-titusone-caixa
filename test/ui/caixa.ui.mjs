@@ -36,12 +36,12 @@ async function nova(opcoes = {}) {
 }
 const L = (p, s) => p.locator(`zt-caixa ${s}`);
 
-await caso("abre com a lista, os filtros e «com Z·TitusOne»", async () => {
+await caso("abre com a lista, os filtros e «com Z»", async () => {
   const { ctx, p } = await nova();
   assert.ok(await L(p, ".linha").count() >= 10);
   assert.equal(await L(p, ".linha-arq").count(), 1, "linha «Arquivadas»");
   assert.ok(await L(p, ".rodape-zt").first().isVisible());
-  assert.match(await L(p, ".boas-vindas .rodape-zt").innerText(), /com Z·TitusOne/);
+  assert.match(await L(p, ".boas-vindas .rodape-zt").innerText(), /com Z/);
   assert.equal(await L(p, ".rodape-zt").first().getAttribute("href"), "https://z.titusone.pt/?utm_source=caixa&utm_medium=rodape&ref=caixa");
   for (const f of ["Todas", "Não lidas", "Favoritas", "Grupos", "Minhas", "Sem atribuição", "Pendentes", "Resolvidas"]) assert.ok(await L(p, `.pastilha:has-text("${f}")`).count(), f);
   await L(p, '.pastilha[data-f="nao-lidas"]').click();
@@ -107,7 +107,7 @@ await caso("muda de idioma (7 idiomas) pelo atributo lang", async () => {
   const { ctx, p } = await nova();
   await L(p, '.linha[data-id="351910000101"]').click();
   const esperado = { "pt-PT": "Escreva uma mensagem", "pt-BR": "Digite uma mensagem", en: "Type a message", es: "Escribe un mensaje", fr: "Tapez un message", it: "Scrivi un messaggio", de: "Nachricht schreiben" };
-  const rodape = { "pt-PT": "com Z·TitusOne", "pt-BR": "com Z·TitusOne", en: "with Z·TitusOne", es: "con Z·TitusOne", fr: "avec Z·TitusOne", it: "con Z·TitusOne", de: "mit Z·TitusOne" };
+  const rodape = { "pt-PT": "com Z", "pt-BR": "com Z", en: "with Z", es: "con Z", fr: "avec Z", it: "con Z", de: "mit Z" };
   for (const [l, ph] of Object.entries(esperado)) {
     await p.evaluate((x) => document.querySelector("zt-caixa").setAttribute("lang", x), l);
     assert.equal(await L(p, "[data-texto]").getAttribute("placeholder"), ph, l);

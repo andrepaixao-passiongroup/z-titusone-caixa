@@ -1,5 +1,5 @@
 <?php
-// Exemplo: o endpoint que emite a sessão de incorporação da Caixa Z·TitusOne (PHP 8 + cURL).
+// Exemplo: o endpoint que emite a sessão de incorporação da Caixa Z (PHP 8 + cURL).
 // O token da conta (zt2_… com embed:create) fica SÓ no servidor (variável de ambiente). O browser recebe um token curto (zte_…).
 declare(strict_types=1);
 session_start();
@@ -33,5 +33,5 @@ $resp = curl_exec($ch);
 $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 curl_close($ch);
 $r = json_decode((string)$resp, true) ?: [];
-if ($status !== 201 && $status !== 200) { http_response_code(502); echo json_encode(['error' => 'A Z·TitusOne recusou a sessão.', 'code' => $r['code'] ?? null]); exit; }
+if ($status !== 201 && $status !== 200) { http_response_code(502); echo json_encode(['error' => 'O Z recusou a sessão.', 'code' => $r['code'] ?? null]); exit; }
 echo json_encode(['token' => $r['token'], 'expiresAt' => $r['expiresAt'], 'sessionId' => $r['sessionId'], 'instanceId' => $r['instanceId'], 'agent' => $r['agent']]);

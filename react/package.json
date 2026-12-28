@@ -1,7 +1,7 @@
 {
   "name": "@titusone/caixa-react",
   "version": "1.0.0",
-  "description": "Componente React da Caixa Z·TitusOne (caixa de conversas de WhatsApp fiel ao WhatsApp Web).",
+  "description": "Componente React da Caixa Z — TitusOne (caixa de conversas de WhatsApp fiel ao WhatsApp Web).",
   "license": "MIT",
   "type": "module",
   "main": "index.js",
