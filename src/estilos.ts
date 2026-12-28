@@ -313,8 +313,8 @@ textarea.campo{height:auto;min-height:70px;padding:10px 12px;resize:vertical}
 .sond .op.mul .r{border-radius:4px}
 .sond .op.minha .r{background:var(--_ac);border-color:var(--_ac);color:var(--_pt)}
 .sond .op .n{margin-left:auto;font-size:.85em;color:var(--_tm)}
-.sond .barra{display:block;height:6px;border-radius:3px;background:rgba(127,127,127,.25);margin:5px 0 0 26px;overflow:hidden}
-.sond .barra i{display:block;height:100%;background:var(--_ac);border-radius:3px;transition:width .3s}
+.sond .barra{display:block;height:6px!important;padding:0!important;min-height:0;line-height:0;font-size:0;border-radius:3px;background:rgba(127,127,127,.25);margin:5px 0 0 26px;overflow:hidden}
+.sond .barra i{display:block;height:6px;min-width:0;background:var(--_ac);border-radius:3px;transition:width .3s}
 .sond .ver{display:block;width:100%;padding:8px 0 0;border-top:1px solid rgba(127,127,127,.25);margin-top:6px;color:var(--_ac);font-weight:600;font-size:.9em}
 .inter .corpo-i{margin-bottom:4px}
 .inter .rod{font-size:.78em;color:var(--_tm)}

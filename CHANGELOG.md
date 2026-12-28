@@ -1,5 +1,17 @@
 # Alterações
 
+## 1.1.3 — 28-12-2026
+
+- O símbolo «com Z·TitusOne» passa a ser o gorila poligonal original (nunca a silhueta).
+
+## 1.1.2 — 28-12-2026
+
+- Sondagens: barra fina (6 px), sem o espaçamento herdado da barra de escrever.
+
+## 1.1.1 — 28-12-2026
+
+- Sondagens: as barras de votos voltam a mostrar a proporção (a altura da barra era anulada).
+
 ## 1.1.0 — 28-12-2026
 
 Usa o que a API v2 do Z·TitusOne passou a dar (lote H). Sem mudanças de atributos nem de eventos para quem incorpora.

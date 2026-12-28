@@ -13,7 +13,7 @@ import { NOMES_IDIOMAS, Tradutor, diasEntre, escolherIdioma, type Chave } from "
 import { MARCA_ZT, icone } from "./icones.js";
 import { ErroApi, type Agente, type ApiCaixa, type Conversa, type EstadoConversa, type Etiqueta, type Evento, type Mensagem, type NotaInterna, type RespostaRapida, type Sessao } from "./tipos.js";
 
-export const VERSAO = "1.1.0";
+export const VERSAO = "1.1.3";
 const LIGACAO_ZT = "https://z.titusone.pt/?utm_source=caixa&utm_medium=rodape&ref=caixa";
 
 interface Defs { tema: "escuro" | "claro" | "sistema"; letra: "pequena" | "normal" | "grande"; enterEnvia: boolean; duploClique: boolean; aEscrever: boolean; notif: boolean; som: boolean; preverTexto: boolean; soAtribuidas: boolean }
