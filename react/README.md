@@ -13,7 +13,7 @@ export default function Atendimento() {
   return (
     <Caixa
       sessaoUrl="/api/zt-sessao"          // rota do SEU servidor (ver ../exemplos)
-      lang="pt-PT" tema="sistema" cor="#FF5C7A"
+      lang="pt-PT" tema="sistema" cor="#F2555A"
       style={{ height: "80vh" }}
       onMensagem={({ chatId }) => console.log("nova mensagem em", chatId)}
     >

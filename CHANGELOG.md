@@ -1,5 +1,14 @@
 # Alterações
 
+## 1.2.0 — 28-12-2026
+
+Estilo TitusOne (o mesmo dos sites da família): sem mudanças de atributos nem de eventos para quem incorpora.
+
+- O tema **claro** passa a ser o de omissão (antes seguia o sistema). O escuro continua disponível: `tema="escuro"` (ou `dark`), `tema="sistema"` ou nas definições da caixa.
+- A cor de destaque passa ao coral do manual da marca, **#F2555A**, com o texto dos botões em tinta (#0E1A2B), para contraste AA. No tema claro, o texto na cor de destaque (por ler, ligações) usa #B93E45.
+- Ecrã de boas-vindas: o gorila original, com todas as linhas, a 128 px, claro ou escuro conforme o tema (de `https://z.titusone.pt/site/t1/`). No «com Z·TitusOne» (16 px), onde o gorila não fica legível, entra o azulejo do Z, em linha.
+- Quem já define `cor`, `--zt-primary` ou `tema` não vê diferença.
+
 ## 1.1.3 — 28-12-2026
 
 - O símbolo «com Z·TitusOne» passa a ser o gorila poligonal original (nunca a silhueta).

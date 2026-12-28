@@ -1,6 +1,6 @@
 import { type Chave } from "./i18n.js";
 import { type Sessao } from "./tipos.js";
-export declare const VERSAO = "1.1.3";
+export declare const VERSAO = "1.2.0";
 export declare class ZtCaixa extends HTMLElement {
     static get observedAttributes(): string[];
     private sr;

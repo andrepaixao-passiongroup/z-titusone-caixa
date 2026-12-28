@@ -76,7 +76,7 @@ function criarMundo(): Mundo {
     m(id, 60 * 5, false, "system", "Hugo Teixeira mudou o assunto para «Equipa Comercial · Norte»"),
     m(id, 60 * 4, false, "text", "Bom dia a todos! Reunião às 10h na sala 2.", { author: pp[2] }),
     m(id, 60 * 4 - 1, false, "text", "Confirmado 👍", { author: pp[0] }),
-    m(id, 60 * 3, false, "image", "A montra nova ficou assim", { author: pp[1], media: { mime: "image/svg+xml", width: 640, height: 450, url: imagem("#FF5C7A", "#7A3CFF", "caixa") }, reactions: [{ emoji: "😍", by: "351910000201", byName: "Rui Matos", fromMe: false }, { emoji: "🔥", by: "351910000203", byName: "Hugo Teixeira", fromMe: false }] }),
+    m(id, 60 * 3, false, "image", "A montra nova ficou assim", { author: pp[1], media: { mime: "image/svg+xml", width: 640, height: 450, url: imagem("#F2555A", "#7A3CFF", "caixa") }, reactions: [{ emoji: "😍", by: "351910000201", byName: "Rui Matos", fromMe: false }, { emoji: "🔥", by: "351910000203", byName: "Hugo Teixeira", fromMe: false }] }),
     m(id, 60 * 3 - 2, false, "text", "Está *fantástica*! 🎉", { author: pp[2] }),
     m(id, 35, false, "poll", null, { author: pp[2], poll: { name: "Almoço de equipa na sexta?", multiple: false, options: [{ name: "Sim, às 13h", votes: 2 }, { name: "Prefiro às 12h30", votes: 1 }, { name: "Não posso", votes: 0 }] } }),
     m(id, 20, false, "text", "Votem até quinta, por favor 🙏", { author: pp[2] }),

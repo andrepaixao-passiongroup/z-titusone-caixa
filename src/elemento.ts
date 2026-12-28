@@ -10,14 +10,14 @@ import { CSS as ESTILOS } from "./estilos.js";
 import { escapar as esc, escaparAtr as ea, textoSimples } from "./formatar.js";
 import { avatar, corDe, formatarNumero, htmlMensagem, nomeConversa, previa } from "./html.js";
 import { NOMES_IDIOMAS, Tradutor, diasEntre, escolherIdioma, type Chave } from "./i18n.js";
-import { MARCA_ZT, icone } from "./icones.js";
+import { MARCA_ZT, GORILA_ZT, icone } from "./icones.js";
 import { ErroApi, type Agente, type ApiCaixa, type Conversa, type EstadoConversa, type Etiqueta, type Evento, type Mensagem, type NotaInterna, type RespostaRapida, type Sessao } from "./tipos.js";
 
-export const VERSAO = "1.1.3";
+export const VERSAO = "1.2.0";
 const LIGACAO_ZT = "https://z.titusone.pt/?utm_source=caixa&utm_medium=rodape&ref=caixa";
 
 interface Defs { tema: "escuro" | "claro" | "sistema"; letra: "pequena" | "normal" | "grande"; enterEnvia: boolean; duploClique: boolean; aEscrever: boolean; notif: boolean; som: boolean; preverTexto: boolean; soAtribuidas: boolean }
-const DEFS: Defs = { tema: "sistema", letra: "normal", enterEnvia: true, duploClique: true, aEscrever: true, notif: false, som: true, preverTexto: true, soAtribuidas: false };
+const DEFS: Defs = { tema: "claro", letra: "normal", enterEnvia: true, duploClique: true, aEscrever: true, notif: false, som: true, preverTexto: true, soAtribuidas: false };
 
 interface ItemMenu { texto?: string; icone?: string; perigo?: boolean; marcado?: boolean; acao?: () => void; sub?: () => ItemMenu[]; tit?: string; sep?: boolean }
 
@@ -168,7 +168,7 @@ export class ZtCaixa extends HTMLElement {
 
   private aplicarAparencia() {
     const r = this.raiz; if (!r) return;
-    let tema = (this.atr("tema", "theme") || this.defs.tema || "sistema").toLowerCase();
+    let tema = (this.atr("tema", "theme") || this.defs.tema || "claro").toLowerCase();
     if (tema === "light") tema = "claro"; if (tema === "dark") tema = "escuro"; if (tema === "system") tema = "sistema";
     if (tema === "sistema") tema = this.mediaQuery?.matches ? "claro" : "escuro";
     r.dataset.tema = tema;
@@ -854,7 +854,7 @@ export class ZtCaixa extends HTMLElement {
     }
     if (!this.aberta) {
       const logo = this.getAttribute("logo");
-      col.innerHTML = `<div class="boas-vindas"><slot name="empty">${logo ? `<img class="logo-bv" src="${ea(logo)}" alt="">` : `<span class="marca-bv">${MARCA_ZT.replace('class="marca-zt"', 'class="marca-zt" style="width:84px;height:84px;border-radius:18px"')}</span>`}
+      col.innerHTML = `<div class="boas-vindas"><slot name="empty">${logo ? `<img class="logo-bv" src="${ea(logo)}" alt="">` : `<span class="marca-bv">${GORILA_ZT}</span>`}
         <h2>${esc(this.atr("titulo") || t.t("boasVindasTitulo"))}</h2><p>${esc(t.t("boasVindas"))}</p></slot>
         ${this.api?.demo ? `<span class="demo">${esc(t.t("demo"))}</span>` : ""}
         <a class="rodape-zt" href="${LIGACAO_ZT}" target="_blank" rel="noopener">${MARCA_ZT}${esc(t.t("poweredBy"))}</a></div>`;

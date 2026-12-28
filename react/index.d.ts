@@ -12,7 +12,7 @@ export interface CaixaProps {
   /** pt-PT · pt-BR · en · es · fr · it · de (por omissão, o idioma do browser). */
   lang?: string;
   tema?: "claro" | "escuro" | "sistema" | "light" | "dark" | "system";
-  /** Cor de destaque (ex.: "#FF5C7A"). */
+  /** Cor de destaque (ex.: "#F2555A"). */
   cor?: string;
   titulo?: string;
   logo?: string;

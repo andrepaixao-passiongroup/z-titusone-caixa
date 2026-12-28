@@ -57,7 +57,7 @@ Para experimentar **sem número nem servidor**, com dados fictícios: `data-demo
 ### A. Script (uma linha)
 
 ```html
-<script src="https://z.titusone.pt/caixa.js" data-sessao-url="/api/zt-sessao" data-lang="pt-PT" data-tema="sistema" data-cor="#FF5C7A"></script>
+<script src="https://z.titusone.pt/caixa.js" data-sessao-url="/api/zt-sessao" data-lang="pt-PT" data-tema="sistema" data-cor="#F2555A"></script>
 ```
 
 Para fixar a versão e proteger com SRI, use o endereço com versão e o `integrity` que a página https://z.titusone.pt/caixa mostra:
@@ -135,11 +135,11 @@ A propriedade `obterSessao` (função que devolve `{ token, expiresAt, … }`) s
 
 ```css
 zt-caixa {
-  --zt-primary: #FF5C7A;        /* destaque */
+  --zt-primary: #F2555A;        /* destaque */
   --zt-primary-text: #1A0508;   /* texto sobre o destaque */
   --zt-bg: #0A0C10; --zt-panel: #11151C; --zt-line: #1F2632;
   --zt-text: #EEF2F6; --zt-text-muted: #9AA4B2;
-  --zt-bubble-out: #3A1822; --zt-bubble-in: #1A202A; --zt-unread: #FF5C7A;
+  --zt-bubble-out: #3A1822; --zt-bubble-in: #1A202A; --zt-unread: #F2555A;
   --zt-font: Barlow, system-ui, sans-serif; --zt-radius: 8px; --zt-wallpaper: url(…);
 }
 ```

@@ -66,6 +66,8 @@ export function icone(nome: string, extra = ""): string {
   return `<svg class="ico ${extra}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[nome] ?? ""}</svg>`;
 }
 
-/** Ícone Z·TitusOne (o de https://z.titusone.pt/site/icone.svg), em linha para não fazer pedidos. */
-/** Símbolo do Z·TitusOne: SEMPRE o gorila poligonal original, com todas as linhas (regra do André, 28-12-2026). */
-export const MARCA_ZT = '<img class="marca-zt" src="https://z.titusone.pt/site/icone.svg" width="100" height="100" alt="" aria-hidden="true" decoding="async" loading="lazy">';
+/** Azulejo do Z·TitusOne (coral #F2555A, do manual da marca), em linha: é o símbolo em tamanho pequeno («com Z·TitusOne»),
+ *  onde o gorila não fica legível (regra TitusOne, 28-12-2026: o gorila original nunca abaixo de 128 px). */
+export const MARCA_ZT = '<svg class="marca-zt" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><clipPath id="zt-az"><rect width="48" height="48" rx="13"/></clipPath></defs><rect width="48" height="48" rx="13" fill="#F2555A"/><polygon points="0,0 25,0 0,17" fill="#FFFFFF" fill-opacity=".24" clip-path="url(#zt-az)"/><g transform="translate(12 12)"><g fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="miter" stroke-miterlimit="6" stroke-linecap="butt"><path d="M5.5 4.5h13L21 7v7.5L18.5 17H12l-5 4v-4H5.5L3 14.5V7z"/><path fill="#FFFFFF" stroke="none" d="M7 17h5l-5 4z"/><path d="M9 8.6h6l-6 4.8h6"/></g></g></svg>';
+/** O gorila original, com TODAS as linhas, só recolorido (claro ou escuro conforme o tema), a 128 px: no ecrã de boas-vindas. */
+export const GORILA_ZT = '<img class="gorila-zt gorila-claro" src="https://z.titusone.pt/site/t1/gorila-claro.svg" width="128" height="125" alt="" aria-hidden="true" decoding="async"><img class="gorila-zt gorila-escuro" src="https://z.titusone.pt/site/t1/gorila-escuro.svg" width="128" height="125" alt="" aria-hidden="true" decoding="async">';

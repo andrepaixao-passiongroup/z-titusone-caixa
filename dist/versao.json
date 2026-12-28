@@ -1,13 +1,13 @@
 {
-  "versao": "1.1.3",
+  "versao": "1.2.0",
   "caixa.js": {
-    "bytes": 320158,
-    "gzip": 95964,
-    "sri": "sha384-J6zUaP1Gc7VD8ut5KXY0fM2rahTIAYIjMYxCjaL2eWXL8Jd9DJGyu4QUjwM09I5O"
+    "bytes": 321006,
+    "gzip": 96244,
+    "sri": "sha384-Ffk9SjbszjhdHf21rI3OpItXzptQy0brkeWFGOv3oeTwK+N0Dorv+/Y5I5qrI7nN"
   },
   "caixa.esm.js": {
-    "bytes": 320334,
-    "gzip": 96052,
-    "sri": "sha384-q52guuqjH4hOwNdzPwPMCBqX1BXKG84ofESW9XV90wMTHtzi4KmitDAbnnugx0oS"
+    "bytes": 321182,
+    "gzip": 96332,
+    "sri": "sha384-kPDRiEB9qFV+Z0jNg4zHv2DqNnTznvCNpDlLHsvilmPSjPUkMbpuAdtCxVlK65iL"
   }
 }
